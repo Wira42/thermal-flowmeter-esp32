@@ -204,6 +204,8 @@ float faktorSuhu() {
   return (f > 0.5f) ? f : 0.5f;
 }
 
+#include "respon.h"
+
 void bantuan() {
   Serial.println();
   Serial.println("=========== Alat Ukur Aliran ===========");
@@ -240,7 +242,7 @@ void bantuan() {
 #if PAKAI_FLOW_REF
   Serial.printf ("ZJ-S201    : K %.2f, Q = (Q_baca - %.4f) / %.4f\n", K_FLOW_REF, ZJ_INTERCEPT, ZJ_SLOPE);
 #endif
-  Serial.print("Perintah   : ?  o  k <v m/s>  r  x");
+  Serial.print("Perintah   : ?  o  k <v m/s>  r  x  s");
 #if PAKAI_MOSFET
   Serial.print("  h  t");
 #endif
@@ -268,6 +270,11 @@ void prosesPerintah() {
 
   if (rataMode != RATA_TIDAK && c != '?') {
     Serial.println(">> Sedang merata-rata, tunggu selesai dulu.");
+    return;
+  }
+
+  if (responAktif() && c != 's' && c != '?') {
+    Serial.println(">> Sedang uji respons, ketik 's' untuk batal.");
     return;
   }
 
@@ -310,6 +317,9 @@ void prosesPerintah() {
       }
       break;
     }
+    case 's':
+      perintahRespon();
+      break;
     case 'r':
       volume = 0;
       Serial.println(">> Total volume direset.");
@@ -567,6 +577,7 @@ void loop() {
   selisihS    = hitungS(selisihF);
   selisihNorm = selisihS / faktorSuhu() - geserDT;
   prosesRata(now);
+  prosesRespon(now);
 
   float sAbs = fabsf(selisihNorm);
   bool dalamRentang = sAbs >= CAL_S[0] - CAL_TOL && sAbs <= CAL_S[N_CAL - 1] + CAL_TOL;
